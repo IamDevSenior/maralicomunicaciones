@@ -6,7 +6,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-analytics.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
-import { getFirestore, Timestamp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { getFirestore, Timestamp, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { getStorage } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-storage.js";
 
 // Firebase Configuration
@@ -29,19 +29,20 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const storage = getStorage(app);
 
-// Configure Firestore
-// Habilitar persistencia local para mejor experiencia
+// Configure Firestore Persistence
 try {
-  db.enablePersistence()
+  enableIndexedDbPersistence(db)
     .catch((err) => {
-      if (err.code == 'failed-precondition') {
-        console.log("Persistencia: múltiples tabs abiertos");
-      } else if (err.code == 'unimplemented') {
-        console.log("Navegador no soporta persistencia");
+      if (err.code === 'failed-precondition') {
+        console.log("ℹ️ Persistencia: múltiples tabs abiertos");
+      } else if (err.code === 'unimplemented') {
+        console.log("ℹ️ Navegador no soporta persistencia offline");
+      } else {
+        console.log("ℹ️ Persistencia offline:", err.code);
       }
     });
 } catch (e) {
-  console.log("Error habilitando persistencia:", e);
+  console.log("ℹ️ Persistencia offline:", e.message);
 }
 
 // Exportar servicios para usar en toda la app
